@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>NWST Revista · resposta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--papel:#FBF8F4;--tinta:#1F1A1D;--suave:#5E5258;--linha:#D9CFC6;--rosa:#B0236A;--rosa2:#F6E3EC;--noite:#2A1F2D}
+*{box-sizing:border-box}
+body{margin:0;background:#EFEAE4;color:var(--tinta);font:15px/1.55 Inter,Helvetica,Arial,sans-serif}
+main{max-width:520px;margin:0 auto;background:var(--papel);min-height:100vh;padding:28px 22px 40px}
+header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
+.logo{font:24px 'DM Serif Display',Georgia,serif;letter-spacing:.14em}
+.data{font-size:12px;color:var(--suave)}
+.abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#EFE8E1;border-radius:12px;padding:4px;margin-bottom:22px}
+.abas button{border:0;border-radius:9px;padding:11px;font:600 14px Inter,sans-serif;background:transparent;color:var(--suave);cursor:pointer}
+.abas button[aria-selected=true]{background:#fff;color:var(--tinta)}
+.kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--rosa);font-weight:600}
+h1{margin:4px 0 18px;font:400 30px/1.15 'DM Serif Display',Georgia,serif}
+.campo{display:flex;flex-direction:column;gap:6px;margin-bottom:20px}
+label,.rot{font-weight:600}
+textarea,input[type=text],input[type=url],input[type=number]{width:100%;border:1px solid var(--linha);border-radius:12px;padding:12px;background:#fff;font:inherit;color:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button,.trilha button{border:1px solid var(--linha);background:#fff;color:var(--tinta);border-radius:999px;padding:10px 14px;font:14px Inter,sans-serif;min-height:44px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--tinta);color:var(--papel);border-color:var(--tinta)}
+.trilha{display:flex;flex-direction:column;gap:8px}
+.trilha button{border-radius:12px;text-align:left}
+.trilha button[aria-pressed=true]{background:var(--rosa2);border-color:#E8A9C8}
+.trilha button[aria-pressed=true]::before{content:"✓ "}
+.decisao{background:var(--noite);color:#F6EEF2;border-radius:14px;padding:18px;margin-bottom:20px}
+.decisao .kicker{color:#E8A9C8}
+.decisao .chips button{background:transparent;color:#F6EEF2;border-color:#8C7A85}
+.decisao .chips button[aria-pressed=true]{background:#F6EEF2;color:var(--noite)}
+.dica{font-size:13px;color:var(--suave)}
+.anexo{border:1.5px dashed #CFC5BC;border-radius:12px;padding:14px;background:#fff;font-size:14px;color:var(--suave)}
+.enviar{width:100%;border:0;border-radius:12px;padding:16px;background:var(--rosa);color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;margin-top:6px}
+.ok{background:var(--rosa2);border-radius:12px;padding:14px;font-size:14px;margin-top:14px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--suave);margin-bottom:20px}
+.check input{width:20px;height:20px;margin-top:2px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header><div class="logo">NWST</div><div class="data" id="data"></div></header>
+<div class="abas" role="tablist">
+<button role="tab" id="t-hoje" aria-selected="true">Hoje</button>
+<button role="tab" id="t-acervo" aria-selected="false">Acervo</button>
+</div>
+
+<section id="hoje">
+<div class="kicker">Registro do dia</div>
+<h1 id="titulo">Como foi hoje?</h1>
+<div class="campo"><span class="rot">A principal</span>
+<div class="chips" id="status">
+<button type="button" data-v="concluída" aria-pressed="true">Concluída</button>
+<button type="button" data-v="iniciada" aria-pressed="false">Iniciada</button>
+<button type="button" data-v="pendente" aria-pressed="false">Fica para depois</button>
+<button type="button" data-v="arquivada" aria-pressed="false">Arquivar</button>
+</div></div>
+<div class="campo" id="bloco-trilha" hidden><span class="rot">Trilha do dia: o que você fez</span><div class="trilha" id="trilha"></div></div>
+<div class="campo"><label for="texto">Seu texto ou suas anotações</label>
+<textarea id="texto" rows="7" placeholder="Pode ser rascunho."></textarea></div>
+<div class="campo" id="bloco-tema" hidden><label for="tema">Tema escolhido (letra da sugestão ou o seu)</label>
+<input type="text" id="tema"><label for="angulo">Ângulo, numa frase</label><input type="text" id="angulo"></div>
+<div class="campo" id="bloco-foto" hidden><label for="fotos">Fotos escolhidas</label><input type="number" id="fotos" min="0" style="width:110px"></div>
+<div class="campo"><label for="ideia">Uma ideia de pauta (opcional)</label><input type="text" id="ideia"></div>
+<div id="decisoes"></div>
+<div class="campo"><span class="rot">Anexos</span>
+<div class="anexo">Ao tocar em Enviar, seu e-mail abre já preenchido. Anexe ali as fotos, PDFs ou áudios: eles ficam guardados na pasta do dia, no seu repositório privado.</div></div>
+<label class="check"><input type="checkbox" id="avaliar"><span>Pedir avaliação com IA só deste texto. Sem marcar, nada vai para IA.</span></label>
+<button class="enviar" id="enviar-hoje">Enviar registro do dia</button>
+</section>
+
+<section id="acervo" hidden>
+<div class="kicker">Acervo NWST</div>
+<h1>Guardar uma referência</h1>
+<p class="dica" style="margin-top:-8px">O motivo importa mais que o link: é ele que volta nas reuniões.</p>
+<div class="campo"><label for="link">Link</label><input type="url" id="link" placeholder="https://"></div>
+<div class="campo"><span class="rot">Tipo</span>
+<div class="chips" id="cats">
+<button type="button" data-v="revista" aria-pressed="true">Revista</button>
+<button type="button" data-v="fotografia" aria-pressed="false">Foto</button>
+<button type="button" data-v="design" aria-pressed="false">Design</button>
+<button type="button" data-v="escrita" aria-pressed="false">Texto</button>
+<button type="button" data-v="filme" aria-pressed="false">Filme</button>
+<button type="button" data-v="video" aria-pressed="false">Vídeo</button>
+<button type="button" data-v="musica" aria-pressed="false">Música</button>
+<button type="button" data-v="cultura" aria-pressed="false">Moda e cultura</button>
+</div></div>
+<div class="campo"><label for="porque">Por que me inspirou</label><textarea id="porque" rows="4" placeholder="O detalhe exato: a cor, o corte, a frase, o silêncio."></textarea></div>
+<div class="campo"><label for="aplicar">O que eu levaria para a NWST</label><textarea id="aplicar" rows="3" placeholder="Uma página, uma pauta, uma regra visual…"></textarea></div>
+<div class="campo"><span class="rot">Imagem ou print</span><div class="anexo">Anexe no e-mail que vai abrir.</div></div>
+<button class="enviar" id="enviar-acervo">Guardar no acervo</button>
+</section>
+
+<div class="ok" id="ok" hidden>Seu e-mail abriu com tudo preenchido. Confira, anexe o que quiser e toque em Enviar. Lembre: envie pela conta do Yahoo.</div>
+</main>
+<script>
+(function(){
+  var DEST = ["staliamaliastyles", "gmail.com"].join("@");
+  var q = new URLSearchParams(location.search);
+  var hoje = new Date(); var pad = function(n){return (n<10?"0":"")+n};
+  var d = q.get("d") || (hoje.getFullYear()+"-"+pad(hoje.getMonth()+1)+"-"+pad(hoje.getDate()));
+  var tag = q.get("n") ? "[n:"+d+"]" : "[d:"+d+"]";
+  document.getElementById("data").textContent = d.split("-").reverse().slice(0,2).join("/");
+  if (q.get("t")) document.getElementById("titulo").textContent = q.get("t");
+  var tipo = q.get("tipo") || "";
+  if (tipo === "decisao") document.getElementById("bloco-tema").hidden = false;
+  if (tipo === "foto") document.getElementById("bloco-foto").hidden = false;
+  var trilha = (q.get("tr") || "").split("|").filter(Boolean);
+  if (trilha.length) {
+    document.getElementById("bloco-trilha").hidden = false;
+    trilha.forEach(function(t){ var b = document.createElement("button"); b.type="button"; b.textContent=t; b.setAttribute("aria-pressed","false");
+      b.onclick=function(){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true"); };
+      document.getElementById("trilha").appendChild(b); });
+  }
+  var muds = (q.get("mud") || "").split(",").filter(Boolean);
+  muds.forEach(function(m){
+    var div = document.createElement("div"); div.className="decisao";
+    div.innerHTML = '<div class="kicker"></div><div style="margin:6px 0 12px;font-weight:600">Aprovar esta mudança?</div><div class="chips"><button type="button" data-v="APROVO" aria-pressed="false">Aprovo</button><button type="button" data-v="RECUSO" aria-pressed="false">Recuso</button></div>';
+    div.querySelector(".kicker").textContent = "Decisão pendente · " + m; div.dataset.mud = m;
+    document.getElementById("decisoes").appendChild(div); unico(div.querySelector(".chips"), true);
+  });
+  function unico(grupo, podeNenhum){ grupo.querySelectorAll("button").forEach(function(b){ b.onclick=function(){
+    var on = b.getAttribute("aria-pressed")==="true";
+    grupo.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")});
+    if (!(on && podeNenhum)) b.setAttribute("aria-pressed","true"); }; }); }
+  unico(document.getElementById("status")); unico(document.getElementById("cats"));
+  function sel(id){ var b=document.querySelector("#"+id+" [aria-pressed=true]"); return b?b.dataset.v:""; }
+  function aba(qual){ ["hoje","acervo"].forEach(function(x){ document.getElementById(x).hidden = x!==qual; document.getElementById("t-"+x).setAttribute("aria-selected", x===qual); }); document.getElementById("ok").hidden=true; }
+  document.getElementById("t-hoje").onclick=function(){aba("hoje")};
+  document.getElementById("t-acervo").onclick=function(){aba("acervo")};
+  if (q.get("aba")==="acervo") aba("acervo");
+  function abrir(assunto, corpo){ location.href = "mailto:"+DEST+"?subject="+encodeURIComponent(assunto)+"&body="+encodeURIComponent(corpo); document.getElementById("ok").hidden=false; }
+  function v(id){ return document.getElementById(id).value.trim(); }
+  document.getElementById("enviar-hoje").onclick=function(){
+    var L = [];
+    if (v("texto")) L.push("SUA RESPOSTA:", v("texto"), "");
+    L.push("STATUS DA ATIVIDADE: " + sel("status"));
+    var feitas = Array.prototype.filter.call(document.querySelectorAll("#trilha button"), function(b){return b.getAttribute("aria-pressed")==="true"}).map(function(b){return b.textContent.split(" ·")[0]});
+    if (feitas.length) L.push("atividade: ok (" + feitas.join(", ") + ")");
+    if (v("tema")) L.push("tema: " + v("tema")); if (v("angulo")) L.push("angulo: " + v("angulo"));
+    if (v("fotos")) L.push("foto: " + v("fotos"));
+    if (v("ideia")) L.push("IDEIA: " + v("ideia"));
+    document.querySelectorAll(".decisao").forEach(function(div){ var b=div.querySelector("[aria-pressed=true]"); if (b) L.push(b.dataset.v + " " + div.dataset.mud); });
+    if (document.getElementById("avaliar").checked) L.push("AVALIAR: sim");
+    abrir("Re: NWST Revista " + tag, L.join("\n"));
+  };
+  document.getElementById("enviar-acervo").onclick=function(){
+    var L = [v("link")];
+    if (v("porque")) L.push("por que: " + v("porque"));
+    if (v("aplicar")) L.push("aplicação: " + v("aplicar"));
+    abrir("#ref " + sel("cats"), L.join("\n"));
+  };
+})();
+</script>
+</body>
+</html>
