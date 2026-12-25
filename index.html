@@ -72,6 +72,7 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
 </div>
 
 <section id="hoje">
+<div class="topo" id="aviso-simples">Este é o registro simples, de um campo só. O formulário com um campo para cada atividade abre pelo botão "Abrir o formulário" do e-mail das 9h ou pela linha rosa no topo da página do dia no Notion.</div>
 <div class="kicker">Registro do dia</div>
 <h1 id="titulo">Como foi hoje?</h1>
 <div class="campo"><span class="rot">A principal</span>
@@ -221,7 +222,7 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
     if (F.s) { var s=el("div","dica","Semana: " + F.s[0] + " de " + F.s[1] + " atividades registradas"); topo.appendChild(s); var br=el("div","barra"), i=el("i"); i.style.width=(F.s[1]?Math.round(100*F.s[0]/F.s[1]):0)+"%"; br.appendChild(i); topo.appendChild(br); }
     var chave = "nwst-f-" + F.d, rasc = {}; try { rasc = JSON.parse(localStorage.getItem(chave) || "{}"); } catch(e){}
     function guardar(){ try { localStorage.setItem(chave, JSON.stringify(rasc)); } catch(e){} }
-    var cards = [];
+    var cards = [], st=$("f-status");
     function card(b, alvo, dataPend){
       var c = el("div", "card" + (b.ok ? " feita" : "")); c.dataset.id = b.i; c.dataset.t = (b.c||"") + " ⋄ " + (b.t||"");
       var meta = el("div", "meta", (b.c||"") + (b.m ? " · " + b.m + " min" : "") + (dataPend ? " · desde " + dm(dataPend) : ""));
@@ -242,15 +243,17 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
       alvo.appendChild(c); cards.push(c);
     }
     F.b.forEach(function(b){ card(b, $("f-blocos")); });
+    var leve = !F.b.length;
+    if (leve) { st.parentNode.hidden = true; $("f-blocos").appendChild(el("p","dica","Hoje não tem atividade nova. Se quiser, adiante uma pendente abaixo; se não, descanse.")); }
     if (F.a) card({i:F.a.i, c:"ATIVIDADE ADAPTATIVA", t:"nasce da sua resposta", x:F.a.x}, $("f-blocos"));
     if (F.pe && F.pe.length) {
       var dt=el("details","pend"); dt.appendChild(el("summary",null,"Pendentes dos últimos dias (" + F.pe.length + (F.pm ? " de " + (F.pe.length+F.pm) : "") + ")"));
       dt.appendChild(el("p","dica","Nada se acumula: faça só se quiser. O que você escrever aqui vai para o dia certo."));
       F.pe.forEach(function(b){ card({i:b.i,c:b.c,t:b.t,x:b.x}, dt, b.dt); }); $("f-pend").appendChild(dt);
     }
-    var st=$("f-status"); st.querySelectorAll("button").forEach(function(bt){ bt.onclick=function(){ st.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")}); bt.setAttribute("aria-pressed","true"); }; });
+    st.querySelectorAll("button").forEach(function(bt){ bt.onclick=function(){ st.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")}); bt.setAttribute("aria-pressed","true"); }; });
     $("f-enviar").onclick=function(){
-      var L=["STATUS DA ATIVIDADE: " + st.querySelector("[aria-pressed=true]").dataset.v, ""], n=0;
+      var L=leve ? [] : ["STATUS DA ATIVIDADE: " + st.querySelector("[aria-pressed=true]").dataset.v, ""], n=0;
       cards.forEach(function(c){ var r=c._ler(); if(!r.texto && !r.duvida && !r.pedido && !r.passos.length) return; n++;
         L.push("== " + r.id + " · " + r.t); if (r.texto) L.push(r.texto); if (r.passos.length) L.push("(passos feitos: " + r.passos.join("; ") + ")");
         if (r.duvida) L.push("DÚVIDA: " + r.duvida); if (r.pedido) L.push("PEDIR AO CLAUDE: " + r.pedido); L.push(""); });
