@@ -15,7 +15,7 @@ main{max-width:520px;margin:0 auto;background:var(--papel);min-height:100vh;padd
 header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
 .logo{font:24px 'DM Serif Display',Georgia,serif;letter-spacing:.14em}
 .data{font-size:12px;color:var(--suave)}
-.abas{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#EFE8E1;border-radius:12px;padding:4px;margin-bottom:22px}
+.abas{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#EFE8E1;border-radius:12px;padding:4px;margin-bottom:22px}
 .abas button{border:0;border-radius:9px;padding:11px;font:600 14px Inter,sans-serif;background:transparent;color:var(--suave);cursor:pointer}
 .abas button[aria-selected=true]{background:#fff;color:var(--tinta)}
 .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--rosa);font-weight:600}
@@ -68,32 +68,15 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
 <header><div class="logo">NWST</div><div class="data" id="data"></div></header>
 <div class="abas" role="tablist">
 <button role="tab" id="t-hoje" aria-selected="true">Hoje</button>
+<button role="tab" id="t-fotos" aria-selected="false">Minhas fotos</button>
 <button role="tab" id="t-acervo" aria-selected="false">Acervo</button>
 </div>
 
 <section id="hoje">
-<div class="topo" id="aviso-simples">Este é o registro simples, de um campo só. O formulário com um campo para cada atividade abre pelo botão "Abrir o formulário" do e-mail das 9h ou pela linha rosa no topo da página do dia no Notion.</div>
-<div class="kicker">Registro do dia</div>
-<h1 id="titulo">Como foi hoje?</h1>
-<div class="campo"><span class="rot">A principal</span>
-<div class="chips" id="status">
-<button type="button" data-v="concluída" aria-pressed="true">Concluída</button>
-<button type="button" data-v="iniciada" aria-pressed="false">Iniciada</button>
-<button type="button" data-v="pendente" aria-pressed="false">Fica para depois</button>
-<button type="button" data-v="arquivada" aria-pressed="false">Arquivar</button>
-</div></div>
-<div class="campo" id="bloco-trilha" hidden><span class="rot">Trilha do dia: o que você fez</span><div class="trilha" id="trilha"></div></div>
-<div class="campo"><label for="texto">Seu texto ou suas anotações</label>
-<textarea id="texto" rows="7" placeholder="Pode ser rascunho."></textarea></div>
-<div class="campo" id="bloco-tema" hidden><label for="tema">Tema escolhido (letra da sugestão ou o seu)</label>
-<input type="text" id="tema"><label for="angulo">Ângulo, numa frase</label><input type="text" id="angulo"></div>
-<div class="campo" id="bloco-foto" hidden><label for="fotos">Fotos escolhidas</label><input type="number" id="fotos" min="0" style="width:110px"></div>
-<div class="campo"><label for="ideia">Uma ideia de pauta (opcional)</label><input type="text" id="ideia"></div>
-<div id="decisoes"></div>
-<div class="campo"><span class="rot">Anexos</span>
-<div class="anexo">Ao tocar em Enviar, seu e-mail abre já preenchido. Anexe ali as fotos, PDFs ou áudios: eles ficam guardados na pasta do dia, no seu repositório privado.</div></div>
-<label class="check"><input type="checkbox" id="avaliar"><span>Pedir avaliação com IA só deste texto. Sem marcar, nada vai para IA.</span></label>
-<button class="enviar" id="enviar-hoje">Enviar registro do dia</button>
+<div class="kicker">Formulário do dia</div>
+<h1>Abra pelo link do dia</h1>
+<p class="dica" style="margin-top:-8px">O formulário com um campo para cada atividade abre pelo botão "Abrir o formulário" do e-mail das 9h ou pela linha rosa "⋄ RESPONDER NO FORMULÁRIO" no topo da página do dia no Notion. Este endereço sozinho não sabe quais são as atividades de hoje.</p>
+<p class="dica">Aqui você pode guardar uma foto sua (aba Minhas fotos) ou uma referência (aba Acervo).</p>
 </section>
 
 <section id="diario" hidden>
@@ -113,6 +96,19 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
 <button class="enviar" id="f-enviar">Enviar registro</button>
 <div class="ok" id="f-ok" hidden></div>
 <div class="metas" id="f-metas" hidden></div>
+</section>
+
+<section id="fotos" hidden>
+<div class="kicker">Minhas fotos</div>
+<h1>Guardar uma foto minha</h1>
+<p class="dica" style="margin-top:-8px">Só fotos suas (a6400, celular, VSCO). Ficam numa pasta separada das referências, e o Claude analisa às 23h.</p>
+<div class="campo"><label for="fo-serie">Série ou título</label><input type="text" id="fo-serie" placeholder="Ex.: Rio à noite"></div>
+<div class="campo"><label for="fo-camera">Câmera e lente</label><input type="text" id="fo-camera" value="a6400 + Sigma 30mm f/1.4"></div>
+<div class="campo"><label for="fo-preset">Edição / preset</label><input type="text" id="fo-preset" placeholder="Ex.: VSCO A6, grão +2"></div>
+<div class="campo"><label for="fo-int">O que eu quis mostrar</label><textarea id="fo-int" rows="3" placeholder="A luz, a pessoa, o clima, o detalhe."></textarea></div>
+<div class="campo"><label for="fo-meta">Para qual pauta ou meta (opcional)</label><input type="text" id="fo-meta" placeholder="Ex.: criatividade e trabalho, capa da 001"></div>
+<div class="campo"><span class="rot">As fotos</span><div class="anexo">Anexe as fotos no e-mail que vai abrir (até 20 MB cada; JPG exportado do VSCO é o ideal).</div></div>
+<button class="enviar" id="enviar-fotos">Guardar minhas fotos</button>
 </section>
 
 <section id="acervo" hidden>
@@ -142,59 +138,38 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
 <script>
 (function(){
   var DEST = ["staliamaliastyles", "gmail.com"].join("@");
+  var $ = function(id){ return document.getElementById(id); };
   var q = new URLSearchParams(location.search);
   var hoje = new Date(); var pad = function(n){return (n<10?"0":"")+n};
-  var d = q.get("d") || (hoje.getFullYear()+"-"+pad(hoje.getMonth()+1)+"-"+pad(hoje.getDate()));
-  var tag = q.get("n") ? "[n:"+d+"]" : "[d:"+d+"]";
-  document.getElementById("data").textContent = d.split("-").reverse().slice(0,2).join("/");
-  if (q.get("t")) document.getElementById("titulo").textContent = q.get("t");
-  var tipo = q.get("tipo") || "";
-  if (tipo === "decisao") document.getElementById("bloco-tema").hidden = false;
-  if (tipo === "foto") document.getElementById("bloco-foto").hidden = false;
-  var trilha = (q.get("tr") || "").split("|").filter(Boolean);
-  if (trilha.length) {
-    document.getElementById("bloco-trilha").hidden = false;
-    trilha.forEach(function(t){ var b = document.createElement("button"); b.type="button"; b.textContent=t; b.setAttribute("aria-pressed","false");
-      b.onclick=function(){ b.setAttribute("aria-pressed", b.getAttribute("aria-pressed")==="true"?"false":"true"); };
-      document.getElementById("trilha").appendChild(b); });
-  }
-  var muds = (q.get("mud") || "").split(",").filter(Boolean);
-  muds.forEach(function(m){
-    var div = document.createElement("div"); div.className="decisao";
-    div.innerHTML = '<div class="kicker"></div><div style="margin:6px 0 12px;font-weight:600">Aprovar esta mudança?</div><div class="chips"><button type="button" data-v="APROVO" aria-pressed="false">Aprovo</button><button type="button" data-v="RECUSO" aria-pressed="false">Recuso</button></div>';
-    div.querySelector(".kicker").textContent = "Decisão pendente · " + m; div.dataset.mud = m;
-    document.getElementById("decisoes").appendChild(div); unico(div.querySelector(".chips"), true);
-  });
-  function unico(grupo, podeNenhum){ grupo.querySelectorAll("button").forEach(function(b){ b.onclick=function(){
-    var on = b.getAttribute("aria-pressed")==="true";
-    grupo.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")});
-    if (!(on && podeNenhum)) b.setAttribute("aria-pressed","true"); }; }); }
-  unico(document.getElementById("status")); unico(document.getElementById("cats"));
+  $("data").textContent = pad(hoje.getDate()) + "/" + pad(hoje.getMonth()+1);
+  window.NWST_ABA = function(qual){ ["hoje","diario","fotos","acervo"].forEach(function(x){ var e=$(x); if (e) e.hidden = x!==qual; });
+    [["t-hoje",["hoje","diario"]],["t-fotos",["fotos"]],["t-acervo",["acervo"]]].forEach(function(t){ $(t[0]).setAttribute("aria-selected", t[1].indexOf(qual)>=0); });
+    $("ok").hidden=true; };
+  $("t-hoje").onclick=function(){ NWST_ABA(window.NWST_DIARIO ? "diario" : "hoje"); };
+  $("t-fotos").onclick=function(){ NWST_ABA("fotos"); };
+  $("t-acervo").onclick=function(){ NWST_ABA("acervo"); };
+  if (q.get("aba")==="acervo") NWST_ABA("acervo");
+  if (q.get("aba")==="fotos") NWST_ABA("fotos");
+  function unico(grupo){ grupo.querySelectorAll("button").forEach(function(b){ b.onclick=function(){
+    grupo.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")}); b.setAttribute("aria-pressed","true"); }; }); }
+  unico($("cats"));
   function sel(id){ var b=document.querySelector("#"+id+" [aria-pressed=true]"); return b?b.dataset.v:""; }
-  function aba(qual){ ["hoje","acervo"].forEach(function(x){ document.getElementById(x).hidden = x!==qual; document.getElementById("t-"+x).setAttribute("aria-selected", x===qual); }); document.getElementById("ok").hidden=true; }
-  document.getElementById("t-hoje").onclick=function(){aba("hoje")};
-  document.getElementById("t-acervo").onclick=function(){aba("acervo")};
-  if (q.get("aba")==="acervo") aba("acervo");
-  function abrir(assunto, corpo){ location.href = "mailto:"+DEST+"?subject="+encodeURIComponent(assunto)+"&body="+encodeURIComponent(corpo); document.getElementById("ok").hidden=false; }
-  function v(id){ return document.getElementById(id).value.trim(); }
-  document.getElementById("enviar-hoje").onclick=function(){
-    var L = [];
-    if (v("texto")) L.push("SUA RESPOSTA:", v("texto"), "");
-    L.push("STATUS DA ATIVIDADE: " + sel("status"));
-    var feitas = Array.prototype.filter.call(document.querySelectorAll("#trilha button"), function(b){return b.getAttribute("aria-pressed")==="true"}).map(function(b){return b.textContent.split(" ·")[0]});
-    if (feitas.length) L.push("atividade: ok (" + feitas.join(", ") + ")");
-    if (v("tema")) L.push("tema: " + v("tema")); if (v("angulo")) L.push("angulo: " + v("angulo"));
-    if (v("fotos")) L.push("foto: " + v("fotos"));
-    if (v("ideia")) L.push("IDEIA: " + v("ideia"));
-    document.querySelectorAll(".decisao").forEach(function(div){ var b=div.querySelector("[aria-pressed=true]"); if (b) L.push(b.dataset.v + " " + div.dataset.mud); });
-    if (document.getElementById("avaliar").checked) L.push("AVALIAR: sim");
-    abrir("Re: NWST Revista " + tag, L.join("\n"));
-  };
-  document.getElementById("enviar-acervo").onclick=function(){
+  function abrir(assunto, corpo){ location.href = "mailto:"+DEST+"?subject="+encodeURIComponent(assunto)+"&body="+encodeURIComponent(corpo); $("ok").hidden=false; }
+  function v(id){ return $(id).value.trim(); }
+  $("enviar-acervo").onclick=function(){
     var L = [v("link")];
     if (v("porque")) L.push("por que: " + v("porque"));
     if (v("aplicar")) L.push("aplicação: " + v("aplicar"));
     abrir("#ref " + sel("cats"), L.join("\n"));
+  };
+  $("enviar-fotos").onclick=function(){
+    var L = [];
+    if (v("fo-serie")) L.push("série: " + v("fo-serie"));
+    if (v("fo-camera")) L.push("câmera: " + v("fo-camera"));
+    if (v("fo-preset")) L.push("preset: " + v("fo-preset"));
+    if (v("fo-int")) L.push("o que eu quis mostrar: " + v("fo-int"));
+    if (v("fo-meta")) L.push("meta: " + v("fo-meta"));
+    abrir("#foto " + (v("fo-serie") || "minhas fotos"), L.join("\n"));
   };
 })();
 </script>
@@ -208,11 +183,9 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
   function dm(t){ var p=t.split("-"); return p[2]+"/"+p[1]; }
   var ds = new DecompressionStream("deflate-raw");
   new Response(new Blob([b64(m[1])]).stream().pipeThrough(ds)).text().then(function(t){ montar(JSON.parse(t)); })
-    .catch(function(){ $("diario").hidden=false; $("hoje").hidden=true; $("f-titulo").textContent="Não consegui abrir este formulário."; $("f-topo").textContent="Abra pelo link do Notion ou do e-mail de hoje."; });
+    .catch(function(){ window.NWST_DIARIO = true; NWST_ABA("diario"); $("f-titulo").textContent="Não consegui abrir este formulário."; $("f-topo").textContent="Abra pelo link do Notion ou do e-mail de hoje."; });
   function montar(F){
-    $("hoje").hidden=true; $("diario").hidden=false;
-    $("t-hoje").onclick=function(){ $("diario").hidden=false; $("acervo").hidden=true; $("t-hoje").setAttribute("aria-selected",true); $("t-acervo").setAttribute("aria-selected",false); };
-    $("t-acervo").onclick=function(){ $("diario").hidden=true; $("acervo").hidden=false; $("t-hoje").setAttribute("aria-selected",false); $("t-acervo").setAttribute("aria-selected",true); };
+    window.NWST_DIARIO = true; NWST_ABA("diario");
     $("data").textContent = dm(F.d);
     $("f-kicker").textContent = "Formulário do dia · " + dm(F.d);
     $("f-titulo").textContent = F.t;
