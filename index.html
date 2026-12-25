@@ -176,6 +176,9 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
 <script>
 (function(){
   var m = location.hash.match(/^#f=([A-Za-z0-9_-]+)/); if (!m) return;
+  var CRIT = {"FOTOGRAFIA": ["Assunto e história: Dá para dizer em 1 frase o que a foto conta, sem ser cartão-postal?", "Distância: Cheguei a ~1 metro do assunto pelo menos em parte das fotos?", "Camadas: Tem algo na frente (grade, vidro, folha) ou atrás que dá profundidade?", "Ângulo: Fiz pelo menos 1 foto fora da altura dos olhos (chão, de cima, pelo reflexo)?", "Luz: A luz é escolhida (sombra dura, contraluz, luz artificial, hora azul) e não só a que tinha?", "Edição e cor: A edição puxa para o escuro e o rosa da NWST e a imagem está limpa (sem sujeira de sensor)?", "Cara de NWST: Ela caberia numa página da revista ao lado de um texto meu?"], "ESCRITA": ["Cena: Mostro (o que se vê, ouve, cheira) em vez de explicar o que senti?", "Voz: Soa como eu, e não como qualquer revista?", "Fecho: Termina com uma imagem, sem moral?", "Pauta: Avança a pauta da semana?"], "EDIÇÃO": ["Hierarquia: O olho sabe onde ir primeiro (título, imagem, detalhe)?", "Tipografia: Uso no máximo 2 fontes, com tamanho que contrasta?", "Cor: A paleta é a da NWST (escuro + rosa) ou tem um motivo para fugir dela?", "Acabamento: Exportei no tamanho certo, sem bordas ou erros?"]};
+  var ALIAS = {"FOTO":"FOTOGRAFIA","PRÁTICA":"EDIÇÃO","MONTAGEM":"EDIÇÃO"};
+
   var DEST = ["staliamaliastyles", "gmail.com"].join("@");
   var $ = function(id){ return document.getElementById(id); };
   function el(tag, cls, txt){ var x=document.createElement(tag); if(cls) x.className=cls; if(txt!=null) x.textContent=txt; return x; }
@@ -203,6 +206,9 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
       c.appendChild(meta); c.appendChild(el("h2", null, b.t)); if (b.x) c.appendChild(el("p", null, b.x));
       if (b.p && b.p.length) { var ps=el("div","passos"); b.p.forEach(function(t){ var l=el("label"), cb=el("input"); cb.type="checkbox"; cb.dataset.passo=t; l.appendChild(cb); l.appendChild(document.createTextNode(t)); ps.appendChild(l); }); c.appendChild(ps); }
       (b.l||[]).forEach(function(x){ var a=el("a","lnk",x[0]+" ↗"); a.href=x[1]; a.target="_blank"; a.rel="noopener"; c.appendChild(a); });
+      var crit = CRIT[ALIAS[b.c]||b.c];
+      if (crit) { var dc=el("details"); dc.appendChild(el("summary","mini","Antes de enviar, confira (é assim que o Claude avalia)")); var cl=el("div","passos");
+        crit.forEach(function(t){ var l=el("label"), cb=el("input"); cb.type="checkbox"; cb.dataset.crit=t.split(":")[0]; l.appendChild(cb); l.appendChild(document.createTextNode(t)); cl.appendChild(l); }); dc.appendChild(cl); c.appendChild(dc); }
       c.appendChild(el("div","mini","Meu registro"));
       var ta=el("textarea"); ta.rows=dataPend?3:5; ta.placeholder="Pode ser rascunho. Links também valem."; ta.value=(rasc[b.i]||{}).t||""; c.appendChild(ta);
       c.appendChild(el("div","mini","Dúvida ou comentário (opcional)"));
@@ -212,7 +218,8 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
       function salvar(){ rasc[b.i]={t:ta.value,d:du.value,p:Array.prototype.filter.call(pd.querySelectorAll("button"),function(x){return x.getAttribute("aria-pressed")==="true"}).map(function(x){return x.textContent})}; guardar(); }
       ta.oninput=salvar; du.oninput=salvar;
       c._ler=function(){ return {id:b.i, t:c.dataset.t, texto:ta.value.trim(), duvida:du.value.trim(), pedido:Array.prototype.filter.call(pd.querySelectorAll("button"),function(x){return x.getAttribute("aria-pressed")==="true"}).map(function(x){return x.textContent}).join(", "),
-        passos:Array.prototype.filter.call(c.querySelectorAll("[data-passo]"),function(x){return x.checked}).map(function(x){return x.dataset.passo})}; };
+        passos:Array.prototype.filter.call(c.querySelectorAll("[data-passo]"),function(x){return x.checked}).map(function(x){return x.dataset.passo}),
+        crit:Array.prototype.filter.call(c.querySelectorAll("[data-crit]"),function(x){return x.checked}).map(function(x){return x.dataset.crit})}; };
       alvo.appendChild(c); cards.push(c);
     }
     F.b.forEach(function(b){ card(b, $("f-blocos")); });
@@ -227,8 +234,8 @@ details.pend summary{cursor:pointer;font-weight:600;margin-bottom:12px}
     st.querySelectorAll("button").forEach(function(bt){ bt.onclick=function(){ st.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false")}); bt.setAttribute("aria-pressed","true"); }; });
     $("f-enviar").onclick=function(){
       var L=leve ? [] : ["STATUS DA ATIVIDADE: " + st.querySelector("[aria-pressed=true]").dataset.v, ""], n=0;
-      cards.forEach(function(c){ var r=c._ler(); if(!r.texto && !r.duvida && !r.pedido && !r.passos.length) return; n++;
-        L.push("== " + r.id + " · " + r.t); if (r.texto) L.push(r.texto); if (r.passos.length) L.push("(passos feitos: " + r.passos.join("; ") + ")");
+      cards.forEach(function(c){ var r=c._ler(); if(!r.texto && !r.duvida && !r.pedido && !r.passos.length && !r.crit.length) return; n++;
+        L.push("== " + r.id + " · " + r.t); if (r.texto) L.push(r.texto); if (r.passos.length) L.push("(passos feitos: " + r.passos.join("; ") + ")"); if (r.crit.length) L.push("(conferi: " + r.crit.join("; ") + ")");
         if (r.duvida) L.push("DÚVIDA: " + r.duvida); if (r.pedido) L.push("PEDIR AO CLAUDE: " + r.pedido); L.push(""); });
       var corpo=L.join("\n"), assunto="Re: NWST Revista [d:" + F.d + "]", ok=$("f-ok");
       var longo = corpo.length > 1800;
